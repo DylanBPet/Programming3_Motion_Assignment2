@@ -38,6 +38,18 @@ public class PlayerController : MonoBehaviour
         left, right
     }
 
+    public enum MoveState
+    {
+        left, right
+    }
+    private MoveState currentMoveState = MoveState.right;
+    private bool isDashing = false;
+
+    public float dashTime;
+    public float dashSpeed;
+
+    private Vector2 lastFrameVelocity;
+
     // Start is called before the first frame update
     void Start()
     {
@@ -60,46 +72,66 @@ public class PlayerController : MonoBehaviour
         //The input from the player needs to be determined and then passed in the to the MovementUpdate which should
         //manage the actual movement of the character.
         
+        if (!isDashing)
+        {
+            if (Keyboard.current.dKey.isPressed)
+            {
+                playerMovingRight = true;
+                //playerInput.x += 1f;
 
-        if (Keyboard.current.dKey.isPressed)
-        {
-            playerMovingRight = true;
-            //playerInput.x += 1f;
-            
-            //visual Script Handler
-            visualsScript.playerIsWalking = true;
-            visualsScript.bodyRenderer.flipX = false;
-        }
-        else if(Keyboard.current.dKey.wasReleasedThisFrame)
-        {
-            playerMovingRight = false;
-        }
+                //visual Script Handler
+                visualsScript.playerIsWalking = true;
+                visualsScript.bodyRenderer.flipX = false;
+                currentMoveState = MoveState.right;
+            }
+            else if (Keyboard.current.dKey.wasReleasedThisFrame)
+            {
+                playerMovingRight = false;
+                currentMoveState = MoveState.right;
+            }
 
-        if (Keyboard.current.aKey.isPressed)
-        {
-            playerMovingLeft = true;
-            //playerInput.x -= 1f;
+            if (Keyboard.current.aKey.isPressed)
+            {
+                playerMovingLeft = true;
+                //playerInput.x -= 1f;
 
-            //visual Script Handler
-            visualsScript.playerIsWalking = true;
-            visualsScript.bodyRenderer.flipX = true;
-        }
-        else if(Keyboard.current.aKey.wasReleasedThisFrame)
-        {
-            playerMovingLeft = false;
-        }
+                //visual Script Handler
+                visualsScript.playerIsWalking = true;
+                visualsScript.bodyRenderer.flipX = true;
+                currentMoveState = MoveState.left;
+            }
+            else if (Keyboard.current.aKey.wasReleasedThisFrame)
+            {
+                playerMovingLeft = false;
+                currentMoveState = MoveState.left;
+            }
 
-        if (Keyboard.current.spaceKey.wasPressedThisFrame && visualsScript.touchingGround == true)
-        {
-            jumpTrigger = true;
-            visualsScript.touchingGround = false;
+            if (Keyboard.current.spaceKey.wasPressedThisFrame && visualsScript.touchingGround == true)
+            {
+                jumpTrigger = true;
+                visualsScript.touchingGround = false;
+            }
+
+            if (Keyboard.current.ctrlKey.wasPressedThisFrame && isDashing == false)
+            {
+                StartCoroutine(PlayerDashing());
+                isDashing = true;
+            }
         }
     }
 
     void FixedUpdate()
     {
-        Vector2 playerInput = new Vector2();
-        MovementUpdate(playerInput);
+        if (!isDashing)
+        {
+            Vector2 playerInput = new Vector2();
+            MovementUpdate(playerInput);
+        }
+        else
+        {
+            
+        }
+    
     }
 
     private void MovementUpdate(Vector2 playerInput)
@@ -145,14 +177,36 @@ public class PlayerController : MonoBehaviour
             newVelocity.y = initialJumpVelocity;
             jumpTrigger = false;
         }
-
         
-
         rb.linearVelocity = newVelocity;
+        lastFrameVelocity = rb.linearVelocity;
 
     }
 
-   
+   public IEnumerator PlayerDashing()
+    {
+        Debug.Log("player has dashed");
+        float t = 0;
+        while (t < dashTime)
+        {
+            t+= Time.deltaTime;
+            if (currentMoveState == MoveState.left)
+            {
+                rb.linearVelocity += new Vector2(-dashSpeed, 0);
+            }
+            else if (currentMoveState == MoveState.right)
+            {
+                rb.linearVelocity += new Vector2(dashSpeed, 0);
+            }
+            yield return null;
+        }
+        Debug.Log("player dash ended");
+        isDashing = false;
+        rb.linearVelocity = lastFrameVelocity;
+
+    }
+
+
 
     public bool IsWalking()
     {

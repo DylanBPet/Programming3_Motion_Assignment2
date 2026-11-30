@@ -1717,6 +1717,8 @@ MonoBehaviour:
   playerVisuals: {fileID: 1598075209}
   timetoDecelerate: 0.2
   terminalVelocity: 11
+  dashTime: 0.2
+  dashSpeed: 0.5
 --- !u!4 &1433354315
 Transform:
   m_ObjectHideFlags: 0
