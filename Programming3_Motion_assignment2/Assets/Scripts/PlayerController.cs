@@ -30,7 +30,11 @@ public class PlayerController : MonoBehaviour
     bool playerMovingRight = false;
     bool playerMovingLeft = false;
 
-    
+    private bool sprinting = false;
+    private bool canSprint = false;
+    public float maxSprintSpeed;
+    public float timeToMaxSprint;
+    private float sprintAcceleration;
 
     public float terminalVelocity;
     public enum FacingDirection
@@ -64,6 +68,9 @@ public class PlayerController : MonoBehaviour
         //jumping equations
         gravity = -2 * maxHeight / (maxAirTime * maxAirTime);
         initialJumpVelocity = 2 * maxHeight / maxAirTime;
+
+        //Sprint Speed
+        sprintAcceleration = maxSprintSpeed / timeToMaxSprint;
     }
 
     // Update is called once per frame
@@ -117,6 +124,11 @@ public class PlayerController : MonoBehaviour
                 StartCoroutine(PlayerDashing());
                 isDashing = true;
             }
+
+            if (Keyboard.current.shiftKey.wasPressedThisFrame && canSprint == true)
+            {
+                sprinting = true;
+            }
         }
     }
 
@@ -143,34 +155,81 @@ public class PlayerController : MonoBehaviour
 
         newVelocity.y = Mathf.Clamp(newVelocity.y, -terminalVelocity, terminalVelocity);
 
-        if (playerMovingRight == true)
+        if (sprinting == false)
         {
-            playerInput.x = 1;
-            //accelerate
-            newVelocity += playerInput * acceleration * Time.deltaTime;
-            
-            newVelocity.x = Mathf.Clamp(newVelocity.x, -maxSpeed, maxSpeed);
-        }
-        else if(playerMovingLeft == true)
-        {
-            playerInput.x = -1;
-            //newVelocity
-            //accelerate
-            newVelocity += playerInput * acceleration * Time.deltaTime;
+            if (playerMovingRight == true)
+            {
+                playerInput.x = 1;
+                //accelerate
+                newVelocity += playerInput * acceleration * Time.deltaTime;
 
-            newVelocity.x = Mathf.Clamp(newVelocity.x, -maxSpeed, maxSpeed);
+                if (newVelocity.x > maxSpeed || newVelocity.x < -maxSpeed)
+                {
+                    canSprint = true;
+                }
+
+                newVelocity.x = Mathf.Clamp(newVelocity.x, -maxSpeed, maxSpeed);
+
+            }
+            else if(playerMovingLeft == true)
+            {
+                playerInput.x = -1;
+                //newVelocity
+                //accelerate
+                newVelocity += playerInput * acceleration * Time.deltaTime;
+                
+                if (newVelocity.x > maxSpeed || newVelocity.x < -maxSpeed)
+                {
+                    canSprint = true;
+                }
+
+                newVelocity.x = Mathf.Clamp(newVelocity.x, -maxSpeed, maxSpeed);
+            }
+            else
+            {
+                //decelerate
+
+                //this works when x is positive, not when x is negative
+                newVelocity.x -= Mathf.Sign(newVelocity.x) * deceleration * Time.deltaTime;
+                if (newVelocity.x < 0.8f && newVelocity.x > -0.8f)
+                {
+                    newVelocity.x = 0;
+                }
+            }
         }
         else
         {
-            //decelerate
-
-            //this works when x is positive, not when x is negative
-            newVelocity.x -= Mathf.Sign(newVelocity.x) * deceleration * Time.deltaTime;
-           if (newVelocity.x < 0.8f && newVelocity.x > -0.8f)
+            if (playerMovingRight == true)
             {
-                newVelocity.x = 0;
+                playerInput.x = 1;
+                //accelerate
+                newVelocity += playerInput * sprintAcceleration * Time.deltaTime;
+
+                newVelocity.x = Mathf.Clamp(newVelocity.x, -maxSprintSpeed, maxSprintSpeed);
+
+            }
+            else if (playerMovingLeft == true)
+            {
+                playerInput.x = -1;
+                //newVelocity
+                //accelerate
+                newVelocity += playerInput * sprintAcceleration * Time.deltaTime;
+
+                newVelocity.x = Mathf.Clamp(newVelocity.x, -maxSprintSpeed, maxSprintSpeed);
+            }
+            else
+            {
+                //decelerate
+
+                //this works when x is positive, not when x is negative
+                newVelocity.x -= Mathf.Sign(newVelocity.x) * deceleration * Time.deltaTime;
+                if (newVelocity.x < 0.8f && newVelocity.x > -0.8f)
+                {
+                    newVelocity.x = 0;
+                }
             }
         }
+
 
         if (jumpTrigger == true)
         {

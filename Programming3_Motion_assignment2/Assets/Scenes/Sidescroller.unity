@@ -1716,6 +1716,8 @@ MonoBehaviour:
   maxAirTime: 0.6
   playerVisuals: {fileID: 1598075209}
   timetoDecelerate: 0.2
+  maxSprintSpeed: 8
+  timeToMaxSprint: 0.5
   terminalVelocity: 11
   dashTime: 0.2
   dashSpeed: 0.5
@@ -1893,7 +1895,7 @@ BoxCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: -0.015936136, y: -0.59}
+  m_Offset: {x: -0.015936136, y: -0.62}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0, y: 0}
