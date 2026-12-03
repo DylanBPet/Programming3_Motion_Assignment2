@@ -14,6 +14,7 @@ public class CheckIfOnGround : MonoBehaviour
     {
         StopAllCoroutines();
         visualsScript.touchingGround = true;
+        controllerScript.canSuperJump = true;
         Debug.Log("touched ground");
     }
     private void OnCollisionExit2D(Collision2D collision)

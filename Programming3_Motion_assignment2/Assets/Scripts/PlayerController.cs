@@ -54,6 +54,8 @@ public class PlayerController : MonoBehaviour
 
     private Vector2 lastFrameVelocity;
 
+    public bool canSuperJump = false;
+
     // Start is called before the first frame update
     void Start()
     {
@@ -117,6 +119,14 @@ public class PlayerController : MonoBehaviour
             {
                 jumpTrigger = true;
                 visualsScript.touchingGround = false;
+
+                canSuperJump = true;
+            }
+
+
+            if (Mouse.current.rightButton.wasPressedThisFrame && canSuperJump == true)
+            {
+                StartCoroutine(SuperJump());
             }
 
             if (Keyboard.current.ctrlKey.wasPressedThisFrame && isDashing == false)
@@ -243,7 +253,7 @@ public class PlayerController : MonoBehaviour
     }
 
    public IEnumerator PlayerDashing()
-    {
+   {
         Debug.Log("player has dashed");
         float t = 0;
         while (t < dashTime)
@@ -263,6 +273,40 @@ public class PlayerController : MonoBehaviour
         isDashing = false;
         rb.linearVelocity = lastFrameVelocity;
 
+   }
+
+    public IEnumerator SuperJump()
+    {
+
+        //set canSuperJump to false
+        canSuperJump = false;
+
+        //get mouse pos
+        Vector3 mousePos = Mouse.current.position.ReadValue();
+        Vector3 worldMousePos = Camera.main.ScreenToWorldPoint(mousePos);
+
+        //get players velocity.y
+        float playerCurrentFallVelocity = rb.linearVelocity.y;
+
+        
+
+        float t = 0;
+        //holds the player for an amount of seconds
+        while (t < 2)
+        {
+            t += Time.deltaTime;
+
+            //stop player fall
+            rb.linearVelocity = Vector3.zero;
+
+            yield return null;
+        }
+
+        //launches the player towards mousePos
+        Vector2 direction = worldMousePos - transform.position;
+        
+        //the multiplication will be for the time held (up to a max time)
+        rb.AddForce(direction.normalized * 20, ForceMode2D.Impulse);
     }
 
 
